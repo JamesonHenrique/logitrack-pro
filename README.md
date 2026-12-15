@@ -9,6 +9,8 @@ Protótipo técnico de gestão de viagens e análise de frota para o desafio da 
 
 O frontend está na Vercel; `/api/*` é encaminhado à API Spring Boot no Render, que usa PostgreSQL no Neon. A primeira requisição à API pode levar mais tempo quando o serviço gratuito acorda após inatividade. As credenciais de demonstração são configuradas no Render e não são publicadas neste repositório.
 
+O endpoint de saúde é monitorado no UptimeRobot a cada 5 minutos, mantendo a API acordada para a demonstração. Isso pode consumir quase toda a franquia mensal gratuita do Render; veja as [regras de inatividade do Render](https://render.com/docs/faq) e o [intervalo do plano gratuito UptimeRobot](https://uptimerobot.com/pricing/).
+
 ```mermaid
 flowchart LR
   Browser[Angular no navegador] --> Vercel[Vercel e proxy /api]
