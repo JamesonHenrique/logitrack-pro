@@ -2,6 +2,20 @@
 
 Protótipo técnico de gestão de viagens e análise de frota para o desafio da LogAp. A aplicação usa Angular, Spring Boot, Java 21 e PostgreSQL. Viagens têm CRUD completo; veículos são consultados para seleção; o dashboard lê as métricas diretamente do PostgreSQL.
 
+## Demonstração online
+
+- Interface: [LogiTrack Pro](https://logitrack-pro-orcin.vercel.app)
+- Saúde da API: [Render health check](https://logitrack-pro-api-jameson-20261214.onrender.com/actuator/health)
+
+O frontend está na Vercel; `/api/*` é encaminhado à API Spring Boot no Render, que usa PostgreSQL no Neon. A primeira requisição à API pode levar mais tempo quando o serviço gratuito acorda após inatividade. As credenciais de demonstração são configuradas no Render e não são publicadas neste repositório.
+
+```mermaid
+flowchart LR
+  Browser[Angular no navegador] --> Vercel[Vercel e proxy /api]
+  Vercel --> API[Spring Boot no Render]
+  API --> DB[PostgreSQL no Neon]
+```
+
 ## Executar com Docker Compose
 
 Requisitos: Docker Engine e Docker Compose. Na raiz do projeto:

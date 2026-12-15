@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, map, of, switchMap, tap, throwError, timeout } from 'rxjs';
 
 export interface AuthUser {
   email: string;
@@ -27,6 +27,7 @@ export class AuthService {
   loadSession(): Observable<AuthUser | null> {
     if (this.sessionLoaded) return of(this.currentUser);
     return this.http.get<AuthUser>(this.base + '/me').pipe(
+      timeout({ first: 12_000 }),
       tap((user) => this.setUser(user)),
       catchError(() => {
         this.setUser(null);
