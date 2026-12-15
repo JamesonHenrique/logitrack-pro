@@ -1,0 +1,106 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">GESTÃO DA FROTA</p>
+    <h1>Viagens</h1>
+    <p class="subheading">Consulte e mantenha os registros de viagem.</p>
+  </div>
+  <button class="primary-button" type="button" (click)="newTrip()"><span aria-hidden="true">＋</span> Nova viagem</button>
+</section>
+
+
+@if (success) { <div class="notice success-notice" role="status">{{ success }}</div> }
+@if (error) { <div class="notice error-notice" role="alert">{{ error }}</div> }
+
+<section class="filters" aria-label="Busca e filtros de viagens">
+  <label class="search-field"><span aria-hidden="true">⌕</span><span class="visually-hidden">Buscar por placa, origem ou destino</span><input [(ngModel)]="search" (keydown.enter)="applyFilters()" placeholder="Buscar placa, origem ou destino" /></label>
+  <label><span class="visually-hidden">Veículo</span><select [(ngModel)]="vehicleId"><option value="">Todos os veículos</option>@for (vehicle of vehicles; track vehicle.id) { <option [value]="vehicle.id">{{ vehicle.placa }} · {{ vehicle.modelo }}</option> }</select></label>
+  <label>De <input type="date" [(ngModel)]="from" /></label>
+  <label>Até <input type="date" [(ngModel)]="to" /></label>
+  <button class="secondary-button filter-button" type="button" (click)="applyFilters()">Filtrar</button>
+</section>
+
+@if (editor) {
+  <section class="editor panel" aria-labelledby="form-title">
+    <div class="panel-heading"><div><p class="eyebrow">{{ editor === 'edit' ? 'ALTERAÇÃO DE REGISTRO' : 'NOVO REGISTRO' }}</p><h2 id="form-title">{{ editor === 'edit' ? 'Editar viagem' : 'Cadastrar viagem' }}</h2></div><button class="icon-button" type="button" aria-label="Fechar formulário" (click)="closeEditor()">×</button></div>
+    <form [formGroup]="form" (ngSubmit)="saveTrip()" novalidate>
+      <div class="form-grid">
+        <label class="field full-field">Veículo
+          <select formControlName="veiculoId"><option value="">Selecione um veículo</option>@for (vehicle of vehicles; track vehicle.id) { <option [value]="vehicle.id">{{ vehicle.placa }} · {{ vehicle.modelo }}</option> }</select>
+          @if (fieldInvalid('veiculoId')) { <small class="field-error">Selecione um veículo.</small> } @if (serverErrors['veiculoId']) { <small class="field-error">{{ serverErrors['veiculoId'] }}</small> }
+        </label>
+        <label class="field">Data e hora de saída
+          <input type="datetime-local" formControlName="dataSaida" />
+          @if (fieldInvalid('dataSaida')) { <small class="field-error">Informe a saída.</small> } @if (serverErrors['dataSaida']) { <small class="field-error">{{ serverErrors['dataSaida'] }}</small> }
+        </label>
+        <label class="field">Data e hora de chegada
+          <input type="datetime-local" formControlName="dataChegada" />
+          @if (fieldInvalid('dataChegada')) { <small class="field-error">Informe a chegada.</small> } @if (serverErrors['dataChegada']) { <small class="field-error">{{ serverErrors['dataChegada'] }}</small> }
+        </label>
+        @if (dateError) { <p class="field-error date-error">{{ dateError }}</p> }
+        <label class="field">Origem
+          <input type="text" formControlName="origem" maxlength="100" placeholder="Cidade de origem" />
+          @if (fieldInvalid('origem')) { <small class="field-error">Informe uma origem com até 100 caracteres.</small> } @if (serverErrors['origem']) { <small class="field-error">{{ serverErrors['origem'] }}</small> }
+        </label>
+        <label class="field">Destino
+          <input type="text" formControlName="destino" maxlength="100" placeholder="Cidade de destino" />
+          @if (fieldInvalid('destino')) { <small class="field-error">Informe um destino com até 100 caracteres.</small> } @if (serverErrors['destino']) { <small class="field-error">{{ serverErrors['destino'] }}</small> }
+        </label>
+        <label class="field">Quilometragem percorrida
+          <div class="input-suffix"><input type="number" formControlName="kmPercorrida" min="0" max="9999999.99" step="0.01" /><span>km</span></div>
+          @if (fieldInvalid('kmPercorrida')) { <small class="field-error">Informe um valor entre 0 e 9.999.999,99 km.</small> } @if (serverErrors['kmPercorrida']) { <small class="field-error">{{ serverErrors['kmPercorrida'] }}</small> }
+        </label>
+      </div>
+      <div class="form-actions"><button type="button" class="secondary-button" (click)="closeEditor()">Cancelar</button><button type="submit" class="primary-button" [disabled]="saving">{{ saving ? 'Salvando…' : 'Salvar viagem' }}</button></div>
+    </form>
+  </section>
+}
+
+@if (viewing) {
+  <section class="detail-card panel" aria-label="Detalhes da viagem">
+    <div class="panel-heading"><div><p class="eyebrow">DETALHE DA VIAGEM</p><h2>{{ viewing.origem }} → {{ viewing.destino }}</h2></div><button class="icon-button" type="button" aria-label="Fechar detalhes" (click)="closeEditor()">×</button></div>
+    <div class="detail-grid"><span><small>Veículo</small><strong>{{ viewing.veiculo.placa }} · {{ viewing.veiculo.modelo }}</strong></span><span><small>Saída</small><strong>{{ formatDateTime(viewing.dataSaida) }}</strong></span><span><small>Chegada</small><strong>{{ formatDateTime(viewing.dataChegada) }}</strong></span><span><small>Quilometragem</small><strong>{{ formatKm(viewing.kmPercorrida) }}</strong></span></div>
+  </section>
+}
+
+<section class="table-panel panel">
+  <div class="list-heading"><div><h2>Viagens registradas</h2><span>{{ result?.totalElements ?? 0 }} {{ (result?.totalElements ?? 0) === 1 ? 'viagem' : 'viagens' }}</span></div><button type="button" class="sort-button" (click)="changeSort()">Saída <span aria-hidden="true">{{ sort.endsWith('desc') ? '↓' : '↑' }}</span></button></div>
+  @if (loading) {
+    <div class="list-state" role="status"><span class="spinner"></span> Carregando viagens…</div>
+  } @else if (trips.length) {
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Viagens registradas e ações disponíveis</caption>
+        <thead><tr><th scope="col">VEÍCULO</th><th scope="col">ROTA</th><th scope="col">SAÍDA</th><th scope="col">CHEGADA</th><th scope="col">KM</th><th scope="col"><span class="visually-hidden">Ações</span></th></tr></thead>
+        <tbody>
+          @for (trip of trips; track trip.id) {
+            <tr>
+              <td data-label="Veículo"><strong>{{ trip.veiculo.placa }}</strong><small>{{ trip.veiculo.modelo }}</small></td>
+              <td data-label="Rota"><span class="route-cell">{{ trip.origem ?? '—' }} <span aria-hidden="true">→</span> {{ trip.destino ?? '—' }}</span></td>
+              <td data-label="Saída">{{ formatDateTime(trip.dataSaida) }}</td>
+              <td data-label="Chegada">{{ formatDateTime(trip.dataChegada) }}</td>
+              <td data-label="KM"><strong>{{ formatKm(trip.kmPercorrida) }}</strong></td>
+              <td data-label="Ações"><div class="row-actions"><button type="button" (click)="viewTrip(trip)">Ver</button><button type="button" (click)="editTrip(trip)">Editar</button><button type="button" class="delete-action" (click)="deleteTrip(trip)">Excluir</button></div></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination"><span>Página {{ page + 1 }} de {{ result?.totalPages || 1 }}</span><div><button class="secondary-button" type="button" (click)="previousPage()" [disabled]="page === 0">Anterior</button><button class="secondary-button" type="button" (click)="nextPage()" [disabled]="!result || page + 1 >= result.totalPages">Próxima</button></div></div>
+  } @else {
+    <div class="empty-state"><span class="empty-symbol">↗</span><strong>Nenhuma viagem encontrada</strong><span>{{ search || vehicleId || from || to ? 'Ajuste os filtros ou a busca.' : 'Cadastre a primeira viagem para começar a acompanhar a frota.' }}</span>@if (!(search || vehicleId || from || to)) { <button type="button" class="primary-button" (click)="newTrip()">Cadastrar primeira viagem</button> }</div>
+  }
+</section>
+
+@if (deleteTarget) {
+  <div class="confirm-backdrop" role="presentation" (click)="cancelDelete()">
+    <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-description" [attr.aria-busy]="deleting" (click)="$event.stopPropagation()" (keydown.escape)="cancelDelete()" tabindex="-1">
+      <span class="confirm-icon" aria-hidden="true">!</span>
+      <h2 id="delete-title">Excluir esta viagem?</h2>
+      <p id="delete-description">A viagem de <strong>{{ deleteTarget.origem }}</strong> para <strong>{{ deleteTarget.destino }}</strong> será removida. Esta ação não pode ser desfeita.</p>
+      <div class="confirm-actions">
+        <button type="button" class="secondary-button" autofocus [disabled]="deleting" (click)="cancelDelete()">Cancelar</button>
+        <button type="button" class="danger-button" [disabled]="deleting" (click)="confirmDelete()">{{ deleting ? 'Excluindo…' : 'Excluir viagem' }}</button>
+      </div>
+    </section>
+  </div>
+}

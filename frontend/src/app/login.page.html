@@ -1,0 +1,58 @@
+<main class="login-layout">
+  <section class="login-story" aria-label="LogiTrack Pro">
+    <a class="login-brand" href="/login" aria-label="LogiTrack Pro">
+      <img src="/logitrack-mark.svg" alt="" />
+      <span><strong>LogiTrack</strong><small>PRO · FROTA</small></span>
+    </a>
+    <div class="story-content">
+      <p class="story-kicker"><span></span> GESTÃO DE FROTA</p>
+      <h1>Operação clara.<br /><em>Decisões melhores.</em></h1>
+      <p class="story-copy">Viagens, utilização e manutenção organizadas em uma visão simples da frota.</p>
+      <div class="route-art" aria-hidden="true">
+        <svg viewBox="0 0 600 300" preserveAspectRatio="none">
+          <path class="route-shadow" d="M-10 233C90 232 85 118 183 118s86 94 172 94 85-122 160-122 72 44 101 44"/>
+          <path class="route-line" d="M-10 233C90 232 85 118 183 118s86 94 172 94 85-122 160-122 72 44 101 44"/>
+          <circle cx="88" cy="209" r="8"/><circle cx="183" cy="118" r="8"/><circle cx="355" cy="212" r="8"/><circle cx="515" cy="90" r="8"/>
+        </svg>
+        <div class="route-node node-one"><span>Origem</span><strong>Ponto de partida</strong></div>
+        <div class="route-node node-two"><span>Destino</span><strong>Frota conectada</strong></div>
+      </div>
+    </div>
+    <div class="story-footer"><span>PROTÓTIPO TÉCNICO</span><span>Desafio LogAp · 2026</span></div>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-card">
+      <img class="login-mark" src="/logitrack-mark.svg" alt="" />
+      <p class="login-eyebrow">BEM-VINDO DE VOLTA</p>
+      <h2>Acesse sua conta</h2>
+      <p class="login-intro">Entre para acompanhar a operação da frota.</p>
+
+      @if (error) { <div class="login-error" role="alert"><span aria-hidden="true">!</span>{{ error }}</div> }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label class="login-field">
+          <span>E-mail</span>
+          <input formControlName="email" type="email" autocomplete="username" inputmode="email" placeholder="nome@empresa.com" [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched" />
+          @if (form.controls.email.invalid && form.controls.email.touched) { <small>Informe um e-mail válido.</small> }
+        </label>
+        <label class="login-field">
+          <span>Senha</span>
+          <div class="password-field">
+            <input formControlName="password" [type]="showPassword ? 'text' : 'password'" autocomplete="current-password" placeholder="Digite sua senha" [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched" />
+            <button type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'">{{ showPassword ? 'Ocultar' : 'Mostrar' }}</button>
+          </div>
+          @if (form.controls.password.invalid && form.controls.password.touched) { <small>Informe sua senha.</small> }
+        </label>
+        <button class="login-submit" type="submit" [disabled]="loading">
+          <span>{{ loading ? 'Entrando…' : 'Entrar no LogiTrack' }}</span>
+          @if (!loading) { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg> }
+        </button>
+      </form>
+      <p class="login-security"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Acesso protegido · Sessão segura</p>
+      <p class="login-help">Acesso demonstrativo configurado pela equipe do projeto.</p>
+    </div>
+    <footer class="login-mobile-footer">Protótipo técnico do desafio LogAp</footer>
+  </section>
+</main>
+

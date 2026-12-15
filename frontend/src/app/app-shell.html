@@ -1,0 +1,53 @@
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Navegação do LogiTrack">
+    <a class="brand" routerLink="/dashboard" aria-label="LogiTrack, início">
+      <img class="brand-mark" src="/logitrack-mark.svg" alt="" />
+      <span class="brand-copy"><strong>LogiTrack</strong><small>OPERAÇÃO DE FROTA</small></span>
+    </a>
+
+    <div class="nav-section-label">ESPAÇO DE TRABALHO</div>
+    <nav class="primary-nav" aria-label="Navegação principal">
+      <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        <span>Visão geral</span>
+      </a>
+      <a routerLink="/trips" routerLinkActive="active">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 18 4M8 4h10v10"/><path d="M5 5h3M16 19h3"/></svg>
+        <span>Viagens</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-footer">
+      <span class="footer-line"></span>
+      <p>Protótipo técnico</p>
+      <small>Desafio LogAp · LogiTrack Pro</small>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-context"><span class="context-dot"></span><span>Gestão operacional da frota</span></div>
+      @let user = auth.user$ | async;
+      @if (user) {
+        <div class="account-area">
+          <span class="account-avatar" aria-hidden="true">{{ initials(user.displayName) }}</span>
+          <span class="account-copy"><strong>{{ user.displayName }}</strong><small>{{ user.email }}</small></span>
+          <button class="logout-button" type="button" (click)="logout()" aria-label="Encerrar sessão">Sair</button>
+        </div>
+      }
+    </header>
+    <main class="page-content">
+      <router-outlet />
+    </main>
+    <nav class="mobile-nav" aria-label="Navegação principal">
+      <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Visão geral</span>
+      </a>
+      <a routerLink="/trips" routerLinkActive="active">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 18 4M8 4h10v10"/><path d="M5 5h3M16 19h3"/></svg><span>Viagens</span>
+      </a>
+    </nav>
+  </div>
+</div>
+

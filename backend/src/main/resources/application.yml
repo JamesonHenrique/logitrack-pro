@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: logitrack-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/logitrack}
+    username: ${DB_USERNAME:logitrack_app}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: ${APP_TIMEZONE:America/Fortaleza}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+server:
+  port: ${PORT:${BACKEND_PORT:8080}}
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: ${SESSION_TIMEOUT:30m}
+      cookie:
+        name: ${SESSION_COOKIE_NAME:LOGITRACK_SESSION}
+        path: ${SESSION_COOKIE_PATH:/}
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:false}
+        same-site: strict
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    path: /api/v1/api-docs
+  swagger-ui:
+    path: /api/v1/swagger-ui.html
+
+app:
+  timezone: ${APP_TIMEZONE:America/Fortaleza}
+  security:
+    cookie-secure: ${SESSION_COOKIE_SECURE:false}
+    bootstrap-email: ${AUTH_BOOTSTRAP_EMAIL:}
+    bootstrap-name: ${AUTH_BOOTSTRAP_NAME:Administrador}
+    bootstrap-password: ${AUTH_BOOTSTRAP_PASSWORD:}
+
